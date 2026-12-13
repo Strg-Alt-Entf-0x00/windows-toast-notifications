@@ -1,7 +1,7 @@
 # Windows Toast Notifications
 
 [![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](https://github.com/Strg-Alt-Entf-0x00/windows-toast-notifications)
-[![License](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg)](LICENSE)
 [![C++](https://img.shields.io/badge/C++-20-orange.svg)](https://isocpp.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
 [![Free for Non-Commercial](https://img.shields.io/badge/free-non--commercial-brightgreen.svg)](LICENSE)
@@ -372,4 +372,7 @@ Your app should respect these settings - Windows handles this automatically.
 
 See [LICENSE](LICENSE) file for details.
 
-**Free for non-commercial use. Commercial use requires a license.**
+This project is distributed under the
+[PolyForm Noncommercial License 1.0.0](LICENSE). Commercial licensing
+inquiries can be sent to the
+[project owner](https://github.com/Strg-Alt-Entf-0x00).

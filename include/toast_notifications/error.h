@@ -2,7 +2,7 @@
 // windows-toast-notifications-0.9.0 - Error Handling
 // ==============================================================================
 // Description: Exception-free error reporting using ErrorInfo pattern
-// License:     MIT
+// License:     PolyForm Noncommercial License 1.0.0
 // Created:     2026-06-22
 // ==============================================================================
 
