@@ -22,9 +22,6 @@ if(MSVC)
     # C++20 standard
     add_compile_options(/std:c++20)
     
-    # Enable C++20 Coroutines (required for WinRT)
-    add_compile_options(/await)
-    
     # Enable __cplusplus macro
     add_compile_options(/Zc:__cplusplus)
     
@@ -182,6 +179,8 @@ if(BUILD_TESTS)
     set_target_properties(unit_tests PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
     )
+    enable_testing()
+    add_test(NAME unit_tests COMMAND unit_tests)
     
     # Diagnostic test (for debugging library issues)
     add_executable(test_diagnose
@@ -268,6 +267,13 @@ install(TARGETS windows-toast-notifications
 install(DIRECTORY include/toast_notifications
     DESTINATION include
     FILES_MATCHING PATTERN "*.h"
+)
+
+install(FILES
+    README.md
+    LICENSE
+    CHANGELOG.md
+    DESTINATION share/doc/windows-toast-notifications
 )
 
 # ==============================================================================

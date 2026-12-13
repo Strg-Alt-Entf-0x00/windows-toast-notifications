@@ -31,14 +31,9 @@ C++20 library for Windows Toast Notifications using WinRT APIs.
 
 ### Building
 
-```bash
-# Using the provided build script
-build.bat
-
-# Or manually
-mkdir build && cd build
-cmake .. -G "Visual Studio 17 2022" -A x64
-cmake --build . --config Release
+```powershell
+.\build.ps1
+.\build.ps1 -Configuration Debug
 ```
 
 ### Basic Toast Notification
@@ -215,7 +210,7 @@ target_link_libraries(your_app PRIVATE windows-toast-notifications)
 | Option | Default | Description |
 |--------|---------|-------------|
 | `BUILD_EXAMPLES` | `OFF` | Build example programs |
-| `BUILD_TESTING` | `OFF` | Build unit tests |
+| `BUILD_TESTS` | `ON` | Build test programs |
 
 ## Examples
 
@@ -227,12 +222,7 @@ The library includes several example programs:
 - `visual_test.cpp` - Image and logo testing
 - `test_with_shortcut.cpp` - App registration demo
 
-Build examples:
-```bash
-cd build
-cmake -DBUILD_EXAMPLES=ON ..
-cmake --build . --config Release
-```
+The build script compiles the examples and runs the automated unit test.
 
 ## Application ID (AppID)
 
@@ -321,8 +311,9 @@ windows-toast-notifications-0.9.0/
 │   ├── visual_test.cpp
 │   └── test_with_shortcut.cpp
 ├── tests/
-├── build.bat
+├── build.ps1
 ├── CMakeLists.txt
+├── CHANGELOG.md
 ├── LICENSE
 └── README.md
 ```
