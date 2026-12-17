@@ -4,7 +4,6 @@
 [![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg)](LICENSE)
 [![C++](https://img.shields.io/badge/C++-20-orange.svg)](https://isocpp.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
-[![Free for Non-Commercial](https://img.shields.io/badge/free-non--commercial-brightgreen.svg)](LICENSE)
 
 C++20 library for Windows Toast Notifications using WinRT APIs.
 
