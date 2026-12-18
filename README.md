@@ -8,7 +8,7 @@ Windows Runtime (WinRT) APIs.
 The library supports:
 
 - Text content and one optional image URI, with inline, app-logo, or hero placement
-- Up to five action buttons
+- Up to five action buttons, with optional icon URIs
 - A text input field with optional action buttons
 - Progress notifications and updates by tag
 - Activation and dismissal callbacks
@@ -17,7 +17,7 @@ The library supports:
 - Clearing all notifications for the app or clearing one by tag
 
 The library does not expose scheduled notifications, arbitrary custom toast XML,
-video playback, button icons, or general file attachments.
+video playback, or general file attachments.
 
 ## Requirements
 
@@ -125,6 +125,11 @@ int main(int argc, char* argv[]) {
 `http://` and `https://` URIs, `file:///` URIs for desktop apps,
 `ms-appx:///` package resources, and `ms-appdata:///local/` app-local data.
 See Microsoft's [toast image schema](https://learn.microsoft.com/en-us/uwp/schemas/tiles/toastschema/element-image).
+
+`ToastButton::iconPath` supplies an optional button icon URI. Windows requires
+an icon for every button in a notification when button icons are used. See the
+[toast action schema](https://learn.microsoft.com/en-us/uwp/schemas/tiles/toastschema/element-action)
+for supported sources and requirements.
 
 The library does not check image file extensions, decode images, or convert
 formats. Microsoft's toast schema documents image URI sources but does not

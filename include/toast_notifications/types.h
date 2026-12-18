@@ -95,12 +95,7 @@ struct ToastContent {
 struct ToastButton {
     const char* label = nullptr;         ///< Button text (required)
     const char* arguments = nullptr;     ///< Launch arguments when clicked (required)
-    
-    /**
-     * @brief Button image icon (optional)
-     * Path to icon file (file:/// or http://)
-     */
-    const char* iconPath = nullptr;
+    const char* iconPath = nullptr;      ///< Optional button icon URI
 };
 
 /**
