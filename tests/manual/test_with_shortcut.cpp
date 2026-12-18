@@ -14,12 +14,12 @@
 
 // Function to create a shortcut in Start Menu
 bool createStartMenuShortcut(const wchar_t* appName, const wchar_t* appId) {
-    printf("📁 Erstelle Start Menu Shortcut...\n");
+    printf("📁 Creating Start Menu shortcut...\n");
     
     // Get Start Menu path
     wchar_t startMenuPath[MAX_PATH];
     if (FAILED(SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, startMenuPath))) {
-        printf("   ❌ Fehler: Kann Start Menu Pfad nicht finden\n");
+        printf("   ❌ Error: Could not find the Start Menu path.\n");
         return false;
     }
     
@@ -39,7 +39,7 @@ bool createStartMenuShortcut(const wchar_t* appName, const wchar_t* appId) {
                                    IID_IShellLinkW, (void**)&pShellLink);
     
     if (FAILED(hr)) {
-        printf("   ❌ Fehler: CoCreateInstance failed\n");
+        printf("   ❌ Error: CoCreateInstance failed.\n");
         return false;
     }
     
@@ -75,10 +75,10 @@ bool createStartMenuShortcut(const wchar_t* appName, const wchar_t* appId) {
     pShellLink->Release();
     
     if (SUCCEEDED(hr)) {
-        printf("   ✅ Shortcut erstellt!\n");
+        printf("   ✅ Shortcut created.\n");
         return true;
     } else {
-        printf("   ❌ Fehler beim Speichern: 0x%08X\n", hr);
+        printf("   ❌ Failed to save shortcut: 0x%08X\n", hr);
         return false;
     }
 }
@@ -86,7 +86,7 @@ bool createStartMenuShortcut(const wchar_t* appName, const wchar_t* appId) {
 int main() {
     printf("\n");
     printf("========================================\n");
-    printf("Toast Test MIT Start Menu Shortcut\n");
+    printf("Toast Test with Start Menu Shortcut\n");
     printf("========================================\n\n");
     
     CoInitialize(NULL);
@@ -95,61 +95,60 @@ int main() {
     const wchar_t* appId = L"ToastTest.WithShortcut.v1";
     
     // Step 1: Create shortcut
-    printf("[1/3] Shortcut-Erstellung...\n");
+    printf("[1/3] Creating Start Menu shortcut...\n");
     if (!createStartMenuShortcut(appName, appId)) {
-        printf("\n⚠️  Shortcut konnte nicht erstellt werden.\n");
-        printf("   Toast wird trotzdem versucht...\n\n");
+        printf("\n⚠️  Could not create the shortcut.\n");
+        printf("   The toast will still be attempted.\n\n");
     } else {
-        printf("\n✅ Shortcut erfolgreich erstellt!\n");
-        printf("   (Du kannst ihn im Startmenü finden)\n\n");
+        printf("\n✅ Shortcut created successfully.\n");
+        printf("   (You can find it in the Start Menu.)\n\n");
     }
     
     // Step 2: Create toast notifier
-    printf("[2/3] Toast Notifier erstellen...\n");
+    printf("[2/3] Creating ToastNotifier...\n");
     auto toast = windows_platform::ToastNotifier::create("ToastTest.WithShortcut.v1");
     
     if (!toast) {
-        printf("   ❌ Fehler: ToastNotifier konnte nicht erstellt werden!\n");
+        printf("   ❌ Error: Could not create ToastNotifier.\n");
         CoUninitialize();
         return 1;
     }
     
-    printf("   ✅ ToastNotifier erstellt\n\n");
+    printf("   ✅ ToastNotifier created.\n\n");
     
     // Step 3: Send toast
-    printf("[3/3] Toast senden...\n");
+    printf("[3/3] Sending toast...\n");
     
     windows_platform::ToastContent content;
-    content.title = "🎉 TEST MIT SHORTCUT!";
-    content.body = "Wenn du das siehst, funktioniert es!\nDrücke Win+A für Action Center";
+    content.title = "🎉 SHORTCUT TEST";
+    content.body = "If you can see this, toast notifications are working.\nPress Win+N to open notifications.";
     content.duration = windows_platform::ToastDuration::Long;
     content.scenario = windows_platform::ToastScenario::Reminder;
     
     auto result = toast->show(content);
     
     if (result.isSuccess()) {
-        printf("   ✅ Toast gesendet!\n\n");
+        printf("   ✅ Toast sent.\n\n");
     } else {
-        printf("   ❌ Fehler: %s\n\n", result.message);
+        printf("   ❌ Error: %s\n\n", result.message);
         CoUninitialize();
         return 1;
     }
     
     printf("========================================\n");
-    printf("ERFOLGREICH!\n");
+    printf("SUCCESS!\n");
     printf("========================================\n\n");
     
-    printf("📋 WAS JETZT:\n\n");
-    printf("1. Drücke Windows-Taste + A\n");
-    printf("2. Schau im Action Center\n");
-    printf("3. Du solltest die Toast sehen!\n\n");
+    printf("📋 WHAT TO DO NEXT:\n\n");
+    printf("1. Press Windows key + N.\n");
+    printf("2. Check the Notifications panel.\n");
+    printf("3. Look for the shortcut test toast.\n\n");
     
     printf("💡 HINWEIS:\n");
-    printf("Mit dem Shortcut im Startmenü sollte\n");
-    printf("Windows die App jetzt erkennen und\n");
-    printf("Toasts anzeigen!\n\n");
+    printf("The Start Menu shortcut lets Windows identify\n");
+    printf("the app and display its toast notifications.\n\n");
     
-    printf("Warte 5 Sekunden...\n");
+    printf("Waiting 5 seconds...\n");
     std::this_thread::sleep_for(std::chrono::seconds(5));
     
     printf("\n========================================\n\n");

@@ -93,7 +93,7 @@ set_target_properties(windows-toast-notifications PROPERTIES
 # ==============================================================================
 
 option(BUILD_EXAMPLES "Build example programs" ON)
-option(BUILD_TESTS "Build test suite" ON)
+include(CTest)
 
 if(BUILD_EXAMPLES)
     # Basic toast example
@@ -129,137 +129,8 @@ endif()
 # Tests (Optional)
 # ==============================================================================
 
-if(BUILD_TESTS)
-    # Visual test (confirmation that toasts appear)
-    add_executable(visual_test
-        tests/visual_test.cpp
-    )
-    
-    target_link_libraries(visual_test
-        PRIVATE
-            windows-toast-notifications
-    )
-    
-    set_target_properties(visual_test PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
-    
-    # Persistent test (toasts that stay in Action Center)
-    add_executable(persistent_test
-        tests/persistent_test.cpp
-    )
-    
-    target_link_libraries(persistent_test
-        PRIVATE
-            windows-toast-notifications
-    )
-    
-    set_target_properties(persistent_test PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
-    
-    # Test with shortcut creation
-    add_executable(test_with_shortcut
-        tests/test_with_shortcut.cpp
-    )
-    
-    target_link_libraries(test_with_shortcut
-        PRIVATE
-            windows-toast-notifications
-            ole32
-            shell32
-            propsys
-    )
-    
-    set_target_properties(test_with_shortcut PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
-    
-    # Unit test suite (automated, no user interaction)
-    add_executable(unit_tests
-        tests/test_unit.cpp
-    )
-    
-    target_link_libraries(unit_tests
-        PRIVATE
-            windows-toast-notifications
-    )
-    
-    set_target_properties(unit_tests PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
-    enable_testing()
-    add_test(NAME unit_tests COMMAND unit_tests)
-    
-    # Diagnostic test (for debugging library issues)
-    add_executable(test_diagnose
-        tests/test_diagnose.cpp
-    )
-    
-    target_link_libraries(test_diagnose
-        PRIVATE
-            windows-toast-notifications
-    )
-    
-    set_target_properties(test_diagnose PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
-    
-    # Direct WinRT test (bypass library, test WinRT directly)
-    add_executable(test_winrt_direct
-        tests/test_winrt_direct.cpp
-    )
-    
-    target_link_libraries(test_winrt_direct
-        PRIVATE
-            windowsapp
-            user32
-            ole32
-            shell32
-    )
-    
-    set_target_properties(test_winrt_direct PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
-    
-    # Factory debug test
-    add_executable(test_debug_factory
-        tests/test_debug_factory.cpp
-        src/appid_manager.cpp
-    )
-    
-    target_include_directories(test_debug_factory
-        PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/src
-    )
-    
-    target_link_libraries(test_debug_factory
-        PRIVATE
-            user32
-            ole32
-            shell32
-    )
-    
-    set_target_properties(test_debug_factory PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
-    
-    # Notification settings check
-    add_executable(test_notifications_settings
-        tests/test_notifications_settings.cpp
-    )
-    
-    target_link_libraries(test_notifications_settings
-        PRIVATE
-            windowsapp
-            user32
-            ole32
-            shell32
-    )
-    
-    set_target_properties(test_notifications_settings PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/tests"
-    )
+if(BUILD_TESTING)
+    add_subdirectory(tests)
 endif()
 
 # ==============================================================================
@@ -338,6 +209,6 @@ else()
 endif()
 message(STATUS "Architecture:   ${WINDOWS_TOAST_NOTIFICATIONS_ARCH}")
 message(STATUS "Build Examples: ${BUILD_EXAMPLES}")
-message(STATUS "Build Tests:    ${BUILD_TESTS}")
+message(STATUS "Build Testing:  ${BUILD_TESTING}")
 message(STATUS "========================================")
 message(STATUS "")

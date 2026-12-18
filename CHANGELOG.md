@@ -12,6 +12,8 @@ until included in a versioned release.
 - Use the PolyForm Noncommercial License 1.0.0 consistently.
 - Add explicit `arm64`, `x64`, and `x86` build architecture selection.
 - Add native ARM64 build, ZIP packaging, and CMake package installation support.
+- Add an interactive toast confirmation test and English output for manual toast tests.
+- Organize tests by purpose and use CMake's standard `BUILD_TESTING` option.
 
 ## [0.9.0]
 
