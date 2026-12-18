@@ -12,10 +12,22 @@ env:
   CMAKE_BUILD_PARALLEL_LEVEL: 2
 
 jobs:
-  windows:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [x64, x86, arm64]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build, test, and install
+      - name: Build and install
         shell: pwsh
-        run: .\build.ps1
+        run: |
+          $runTests = '${{ matrix.architecture }}' -ne 'arm64'
+          .\build.ps1 -Architecture '${{ matrix.architecture }}' -BuildTesting $runTests
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-toast-notifications-${{ matrix.architecture }}
+          path: .dist/Release-${{ matrix.architecture }}/*.zip
+          if-no-files-found: error

@@ -10,6 +10,8 @@ until included in a versioned release.
 - Standardize the Windows build, automated tests, installation, and CI.
 - Register the non-interactive unit suite with CTest.
 - Use the PolyForm Noncommercial License 1.0.0 consistently.
+- Add explicit `arm64`, `x64`, and `x86` build architecture selection.
+- Add native ARM64 build, ZIP packaging, and CMake package installation support.
 
 ## [0.9.0]
 

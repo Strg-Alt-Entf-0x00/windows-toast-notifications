@@ -1,6 +1,15 @@
 cmake_minimum_required(VERSION 3.20)
 project(windows-toast-notifications VERSION 0.9.0 LANGUAGES CXX)
 
+set(WINDOWS_TOAST_NOTIFICATIONS_ARCH
+    "${CMAKE_VS_PLATFORM_NAME}"
+    CACHE STRING "Target architecture"
+)
+if(NOT WINDOWS_TOAST_NOTIFICATIONS_ARCH)
+    set(WINDOWS_TOAST_NOTIFICATIONS_ARCH "${CMAKE_SYSTEM_PROCESSOR}")
+endif()
+string(TOLOWER "${WINDOWS_TOAST_NOTIFICATIONS_ARCH}" WINDOWS_TOAST_NOTIFICATIONS_ARCH)
+
 # ==============================================================================
 # windows-toast-notifications-0.9.0
 # Windows Toast Notifications Library
@@ -276,6 +285,41 @@ install(FILES
     DESTINATION share/doc/windows-toast-notifications
 )
 
+include(CMakePackageConfigHelpers)
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/windows-toast-notificationsConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/windows-toast-notificationsConfig.cmake"
+    INSTALL_DESTINATION lib/cmake/windows-toast-notifications
+)
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/windows-toast-notificationsConfigVersion.cmake"
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY SameMajorVersion
+)
+install(EXPORT windows-toast-notifications-targets
+    FILE windows-toast-notificationsTargets.cmake
+    NAMESPACE windows-toast-notifications::
+    DESTINATION lib/cmake/windows-toast-notifications
+)
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/windows-toast-notificationsConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/windows-toast-notificationsConfigVersion.cmake"
+    DESTINATION lib/cmake/windows-toast-notifications
+)
+
+# ==============================================================================
+# Release Package
+# ==============================================================================
+
+set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_NAME "windows-toast-notifications")
+set(CPACK_PACKAGE_VENDOR "Strg-Alt-Entf-0x00")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_FILE_NAME
+    "windows-toast-notifications-${PROJECT_VERSION}-${WINDOWS_TOAST_NOTIFICATIONS_ARCH}"
+)
+include(CPack)
+
 # ==============================================================================
 # Status Messages
 # ==============================================================================
@@ -292,6 +336,7 @@ if(MSVC)
 else()
     message(STATUS "Compiler:       ${CMAKE_CXX_COMPILER_ID}")
 endif()
+message(STATUS "Architecture:   ${WINDOWS_TOAST_NOTIFICATIONS_ARCH}")
 message(STATUS "Build Examples: ${BUILD_EXAMPLES}")
 message(STATUS "Build Tests:    ${BUILD_TESTS}")
 message(STATUS "========================================")

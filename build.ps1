@@ -2,14 +2,28 @@
 param(
     [ValidateSet('Release', 'Debug')]
     [string]$Configuration = 'Release',
-    [string]$Generator
+    [string]$Generator,
+    [ValidateSet('x64', 'x86', 'arm64')]
+    [string]$Architecture = '',
+    [bool]$BuildTesting = $true
 )
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
-$buildFolder = $Configuration
+
+if (-not $Architecture) {
+    $hostArchitecture = ($env:PROCESSOR_ARCHITECTURE | ForEach-Object { $_.ToString().ToUpperInvariant() })
+    $Architecture = switch ($hostArchitecture) {
+        'ARM64' { 'arm64' }
+        'AMD64' { 'x64' }
+        'X86' { 'x86' }
+        default { throw "Unsupported host architecture: $hostArchitecture" }
+    }
+}
+
+$buildFolder = "${Configuration}-${Architecture}"
 $buildDirectory = Join-Path $projectRoot (Join-Path '.builds' $buildFolder)
-$installDirectory = Join-Path (Join-Path $projectRoot '.dist') $Configuration
+$installDirectory = Join-Path (Join-Path $projectRoot '.dist') $buildFolder
 
 $logDirectory = Join-Path $projectRoot '.logs'
 $timestamp = Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'
@@ -124,17 +138,22 @@ function Invoke-LoggedCommand {
 
 try {
     $script:BuildStage = 'build'
-    Write-BuildLog -Message "windows-toast-notifications build started; configuration=$Configuration; log=$logPath" -Level 'START' -Stage 'build'
+    Write-BuildLog -Message "windows-toast-notifications build started; configuration=$Configuration; architecture=$Architecture; log=$logPath" -Level 'START' -Stage 'build'
     $configureArguments = @()
     if ($Generator) {
         $configureArguments += @('-G', $Generator)
+    }
+    if (-not $Generator -or $Generator -like 'Visual Studio*') {
+        $generatorArchitecture = if ($Architecture -eq 'x86') { 'Win32' } else { $Architecture }
+        $configureArguments += @('-A', $generatorArchitecture)
     }
     $configureArguments += @(
         '-S', $projectRoot,
         '-B', $buildDirectory,
         "-DCMAKE_INSTALL_PREFIX=$installDirectory",
         '-DBUILD_EXAMPLES=ON',
-        '-DBUILD_TESTS=ON'
+        "-DBUILD_TESTING=$($BuildTesting.ToString().ToUpperInvariant())",
+        "-DWINDOWS_TOAST_NOTIFICATIONS_ARCH=$Architecture"
     )
 
     Invoke-LoggedCommand -FilePath 'cmake' -Arguments $configureArguments
@@ -152,6 +171,12 @@ try {
         '--install', $buildDirectory,
         '--config', $Configuration,
         '--prefix', $installDirectory
+    )
+    Invoke-LoggedCommand -FilePath 'cpack' -Arguments @(
+        '-G', 'ZIP',
+        '-C', $Configuration,
+        '--config', (Join-Path $buildDirectory 'CPackConfig.cmake'),
+        '-B', $installDirectory
     )
 
     Write-BuildLog -Message 'Build, tests, and installation completed successfully.' -Level 'SUCCESS' -Stage 'build'
