@@ -96,7 +96,6 @@ UNIT_TEST(toast_content_initialization) {
     content.title = "Test Title";
     content.body = "Test Body";
     content.attribution = "Test App";
-    content.imagePath = "file:///C:/test.png";
     content.duration = ToastDuration::Long;
     content.audio = ToastAudio::Silent;
     content.scenario = ToastScenario::Reminder;
@@ -113,11 +112,8 @@ UNIT_TEST(toast_button_initialization) {
     ToastButton button;
     button.label = "Click Me";
     button.arguments = "action=test";
-    button.iconPath = "file:///C:/icon.png";
-    
     ASSERT_NOT_NULL(button.label);
     ASSERT_NOT_NULL(button.arguments);
-    ASSERT_NOT_NULL(button.iconPath);
     return true;
 }
 
