@@ -1,7 +1,7 @@
 // ==============================================================================
 // windows-toast-notifications - Public API
 // ==============================================================================
-// Description: Production-grade Windows Toast Notifications (Action Center)
+// Description: Windows toast notifications using WinRT
 // License:     PolyForm Noncommercial License 1.0.0
 // Created:     2026-06-22
 // ==============================================================================
@@ -10,14 +10,9 @@
 // Toast Notifications (Windows.UI.Notifications API).
 // 
 // Features:
-//   - Modern Windows 10/11 toast notifications
-//   - Action Center integration (persistent notifications)
-//   - Action buttons (up to 5 buttons)
-//   - Inline images (album art, icons, etc.)
-//   - Text input fields (quick reply)
-//   - Progress bars
-//   - Custom sounds
-//   - Click activation callbacks
+//   - Text and optional image content
+//   - Action buttons, text input, and progress notifications
+//   - Activation and dismissal callbacks
 // 
 // Requirements:
 //   - Windows 10 Build 10240+ (2015)
@@ -27,12 +22,11 @@
 // Example:
 //   #include <toast_notifications/toast_notification.h>
 //   
-//   auto toast = windows_platform::ToastNotification::create("MyApp.ID");
+//   auto toast = windows_platform::ToastNotifier::create("Example.Company.MyApp");
 //   
 //   windows_platform::ToastContent content;
-//   content.title = "Now Playing";
-//   content.body = "Hotel California - Eagles";
-//   content.imagePath = "file:///C:/Music/cover.jpg";
+//   content.title = "Build complete";
+//   content.body = "The build finished successfully.";
 //   
 //   toast->show(content);
 // 
@@ -55,7 +49,7 @@ namespace windows_platform {
  * @brief Windows Toast Notification Manager
  * 
  * Provides access to Windows Toast Notifications (Action Center).
- * Shows modern Windows 10/11 style notifications instead of old balloon tips.
+ * Provides access to the Windows toast notification APIs.
  * 
  * Thread Safety:
  *   - All public methods are thread-safe
@@ -72,7 +66,7 @@ namespace windows_platform {
  * 
  * Example:
  * @code
- *   auto toast = ToastNotifier::create("SinfonAI.MusicPlayer");
+ *   auto toast = ToastNotifier::create("Example.Company.MyApp");
  *   if (!toast) {
  *       fprintf(stderr, "Failed to create ToastNotifier\n");
  *       return;
@@ -97,7 +91,7 @@ public:
      * @brief Create a new ToastNotifier instance
      * 
      * @param appId Application User Model ID (AppUserModelID)
-     *              Example: "MyCompany.MyApp" or "SinfonAI.MusicPlayer"
+     *              Example: "Example.Company.MyApp"
      *              Used for grouping toasts in Action Center.
      * 
      * @return std::unique_ptr<ToastNotifier> on success, nullptr on failure
@@ -113,7 +107,7 @@ public:
      * 
      * Example:
      * @code
-     *   auto toast = ToastNotifier::create("SinfonAI.MusicPlayer");
+     *   auto toast = ToastNotifier::create("Example.Company.MyApp");
      *   if (!toast) {
      *       // Handle error
      *   }
@@ -138,9 +132,8 @@ public:
      * Example:
      * @code
      *   ToastContent content;
-     *   content.title = "Now Playing";
-     *   content.body = "Hotel California\nEagles";
-     *   content.imagePath = "file:///C:/Music/cover.jpg";
+     *   content.title = "Build complete";
+     *   content.body = "The build finished successfully.";
      *   content.duration = ToastDuration::Short;
      *   
      *   toast->show(content);
@@ -162,8 +155,8 @@ public:
      * Example:
      * @code
      *   ToastButton buttons[] = {
-     *       { "▶️ Play", "action=play" },
-     *       { "⏭️ Next", "action=next" }
+     *       { "Play", "action=play" },
+     *       { "Next", "action=next" }
      *   };
      *   
      *   toast->showWithButtons(content, buttons, 2);

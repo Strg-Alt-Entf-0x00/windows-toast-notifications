@@ -36,7 +36,7 @@ public:
      * Must be called before showing any toasts.
      * Safe to call multiple times (idempotent).
      * 
-     * @param appId Application User Model ID (e.g., "SinfonAI.MusicPlayer")
+     * @param appId Application User Model ID (e.g., "Example.Company.MyApp")
      * @return true if registration succeeded
      */
     static bool registerAppId(const char* appId);

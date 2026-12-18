@@ -82,7 +82,7 @@ struct ToastContent {
     
     /**
      * @brief Attribution text (small text at bottom)
-     * Example: "via SinfonAI"
+     * Example: "via Example App"
      */
     const char* attribution = nullptr;
 };
