@@ -26,40 +26,40 @@ int main() {
     // Toast 1: Alarm scenario
     printf("[1/3] Sending alarm toast...\n");
     windows_platform::ToastContent content1;
-    content1.title = "🚨 ALARM TEST";
+    content1.title = "Alarm test";
     content1.body = "Check the Notifications panel to see whether this notification remains.";
     content1.duration = windows_platform::ToastDuration::Long;
     content1.scenario = windows_platform::ToastScenario::Alarm;
     content1.audio = windows_platform::ToastAudio::Loop;
     
     auto result1 = toast->show(content1);
-    printf("   Result: %s\n\n", result1.isSuccess() ? "SENT ✅" : "FAILED ❌");
+    printf("   Result: %s\n\n", result1.isSuccess() ? "SENT" : "FAILED");
     
     std::this_thread::sleep_for(std::chrono::seconds(3));
     
     // Toast 2: Reminder scenario
     printf("[2/3] Sending reminder toast...\n");
     windows_platform::ToastContent content2;
-    content2.title = "⏰ REMINDER TEST";
+    content2.title = "Reminder test";
     content2.body = "Check the Notifications panel to see whether this notification remains.";
     content2.duration = windows_platform::ToastDuration::Long;
     content2.scenario = windows_platform::ToastScenario::Reminder;
     
     auto result2 = toast->show(content2);
-    printf("   Result: %s\n\n", result2.isSuccess() ? "SENT ✅" : "FAILED ❌");
+    printf("   Result: %s\n\n", result2.isSuccess() ? "SENT" : "FAILED");
     
     std::this_thread::sleep_for(std::chrono::seconds(3));
     
     // Toast 3: Interactive toast with buttons
     printf("[3/3] Sending interactive toast with buttons...\n");
     windows_platform::ToastContent content3;
-    content3.title = "🎯 BUTTON TEST";
+    content3.title = "Button test";
     content3.body = "Click one of the buttons to test activation.";
     content3.duration = windows_platform::ToastDuration::Long;
     
     windows_platform::ToastButton buttons[] = {
-        { "✅ Works", "works" },
-        { "❌ Not visible", "nothing" }
+        { "Works", "works" },
+        { "Not visible", "nothing" }
     };
     
     bool clicked = false;
@@ -69,38 +69,37 @@ int main() {
     });
     
     auto result3 = toast->showWithButtons(content3, buttons, 2);
-    printf("   Result: %s\n\n", result3.isSuccess() ? "SENT ✅" : "FAILED ❌");
+    printf("   Result: %s\n\n", result3.isSuccess() ? "SENT" : "FAILED");
     
     printf("========================================\n");
     printf("TOASTS SUBMITTED!\n");
     printf("========================================\n\n");
     
-    printf("📋 WHAT TO DO NEXT:\n\n");
+    printf("WHAT TO DO NEXT:\n\n");
     printf("1. Press Windows key + N\n");
     printf("   (or click the date/time area in the taskbar)\n\n");
     printf("2. The Notifications panel opens.\n\n");
     printf("3. Look for:\n");
-    printf("   🚨 'ALARM TEST'\n");
-    printf("   ⏰ 'REMINDER TEST'\n");
-    printf("   🎯 'BUTTON TEST' (with buttons)\n\n");
+    printf("   'Alarm test'\n");
+    printf("   'Reminder test'\n");
+    printf("   'Button test' (with buttons)\n\n");
     
-    printf("⏳ Waiting 15 seconds for a button click...\n");
+    printf("Waiting 15 seconds for a button click...\n");
     printf("   (You can click the buttons in the Notifications panel.)\n\n");
     
     for (int i = 15; i > 0; i--) {
         if (clicked) {
-            printf("\n✅✅✅ BUTTON CLICKED! ✅✅✅\n");
-            printf(">>> The activation callback was received. <<<\n\n");
+            printf("\n[PASS] Button click received.\n\n");
             break;
         }
-        printf("   ⏳ %2d Sekunden...\r", i);
+        printf("   %2d seconds remaining...\r", i);
         fflush(stdout);
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     
     if (!clicked) {
-        printf("\n\n⚠️  No button was clicked.\n\n");
-        printf("If the toasts were visible, their display worked,\n");
+        printf("\n\n[INFO] No button was clicked.\n\n");
+        printf("The toasts may still have been displayed;\n");
         printf("but button activation was not confirmed.\n\n");
     }
     
@@ -108,12 +107,12 @@ int main() {
     printf("TEST COMPLETE\n");
     printf("========================================\n\n");
     
-    printf("💡 HINWEIS:\n");
+    printf("NOTE:\n");
     printf("If no toast was visible, that does not by itself identify the cause.\n");
     printf("Possible causes include:\n");
-    printf("• Focus Assist or Do not disturb suppressing notifications\n");
-    printf("• Notifications disabled for the application\n");
-    printf("• Windows notification settings or policy\n\n");
+    printf("- Focus Assist or Do not disturb suppressing notifications\n");
+    printf("- Notifications disabled for the application\n");
+    printf("- Windows notification settings or policy\n\n");
     
     return 0;
 }
