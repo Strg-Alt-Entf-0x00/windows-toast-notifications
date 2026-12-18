@@ -1,5 +1,10 @@
 # Windows Toast Notifications
 
+[![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](https://github.com/Strg-Alt-Entf-0x00/windows-toast-notifications)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg)](LICENSE)
+[![CI](https://github.com/Strg-Alt-Entf-0x00/windows-toast-notifications/actions/workflows/ci.yml/badge.svg)](https://github.com/Strg-Alt-Entf-0x00/windows-toast-notifications/actions/workflows/ci.yml)
+[![C++](https://img.shields.io/badge/C++-20-orange.svg)](https://isocpp.org/)
+
 A C++20 static library for displaying Windows toast notifications through the
 Windows Runtime (WinRT) APIs.
 
