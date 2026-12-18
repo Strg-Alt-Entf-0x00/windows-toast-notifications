@@ -15,12 +15,13 @@ until included in a versioned release.
 - Add an interactive toast confirmation test and English output for manual toast tests.
 - Organize tests by purpose and use CMake's standard `BUILD_TESTING` option.
 - Link the Windows property system through the library target for shortcut creation.
+- Remove unused duplicate v2 types and the unbuilt legacy integration test suite.
 
 ## [0.9.0]
 
 ### Added
 
 - C++20 toast notifications using Windows Runtime APIs, with text, images,
-  progress, buttons, inputs, scheduling, and notification history.
+  progress, buttons, inputs, and notification history.
 - Helpers for AppID registration and shortcut creation.
 - Unit tests, interactive examples, and an installable CMake target.

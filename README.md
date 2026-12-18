@@ -1,377 +1,198 @@
 # Windows Toast Notifications
 
-[![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](https://github.com/Strg-Alt-Entf-0x00/windows-toast-notifications)
-[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg)](LICENSE)
-[![C++](https://img.shields.io/badge/C++-20-orange.svg)](https://isocpp.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
+A C++20 static library for displaying Windows toast notifications through the
+Windows Runtime (WinRT) APIs.
 
-C++20 library for Windows Toast Notifications using WinRT APIs.
+## Supported functionality
 
-## Features
+The library supports:
 
-- Text, images, progress bars, and buttons
-- Pre-built layouts for common notification types
-- Clickable buttons and input fields
-- Persistent notifications with history
-- Real-time progress bar updates
-- Scheduled notifications
-- C++20 with WinRT coroutines
+- Text content and one optional image URI, with inline, app-logo, or hero placement
+- Up to five action buttons
+- A text input field with optional action buttons
+- Progress notifications and updates by tag
+- Activation and dismissal callbacks
+- Short or long duration, reminder/alarm/incoming-call scenarios, and default,
+  silent, or looping audio modes
+- Clearing all notifications for the app or clearing one by tag
+
+The library does not expose scheduled notifications, arbitrary custom toast XML,
+video playback, button icons, or general file attachments.
 
 ## Requirements
 
-- **CMake**: 3.20 or higher
-- **Compiler**: C++20 with WinRT support
-  - MSVC 2019 16.11+ (Visual Studio 2019)
-  - MSVC 2022 (recommended)
-- **Platform**: Windows 10 1809+ or Windows 11
-- **Windows SDK**: 10.0.17763.0 or higher
+- Windows 10 build 10240 or later; delivery and appearance depend on Windows
+  version and notification settings
+- CMake 3.20 or later
+- MSVC with C++20 support and a Windows SDK
+- Supported target architectures: `x86` (Win32), `x64`, and `arm64`
 
-## Quick Start
+## Build
 
-### Building
+Run these commands from the repository root in PowerShell:
 
 ```powershell
 .\build.ps1
-.\build.ps1 -Configuration Debug
+.\build.ps1 -Configuration Debug -Architecture x64
+.\build.ps1 -Architecture arm64
 ```
 
-### Basic Toast Notification
+The default configuration is `Release`. If `-Architecture` is omitted, the
+script selects the host architecture. The build script also creates an
+installable CMake package and a ZIP archive.
+
+## Usage
+
+### Display a notification
 
 ```cpp
 #include <toast_notifications/toast_notification.h>
 
 int main() {
-    // Create toast manager
-    toast::ToastNotification toaster(L"MyApp.AppID");
-    
-    // Show simple toast
-    toaster.show_simple(L"Hello World", L"This is a toast notification!");
-    
-    return 0;
-}
-```
-
-### Toast with Buttons
-
-```cpp
-#include <toast_notifications/toast_notification.h>
-
-int main() {
-    toast::ToastNotification toaster(L"MyApp.AppID");
-    
-    // Create toast with buttons
-    toast::ToastBuilder builder;
-    builder.set_title(L"New Message")
-           .set_message(L"You have a new message from John")
-           .add_button(L"Reply", L"reply_action")
-           .add_button(L"Dismiss", L"dismiss_action");
-    
-    // Show and handle response
-    toaster.show(builder, [](const std::wstring& action) {
-        if (action == L"reply_action") {
-            // Handle reply
-        }
-    });
-    
-    return 0;
-}
-```
-
-### Progress Toast
-
-```cpp
-#include <toast_notifications/toast_notification.h>
-
-int main() {
-    toast::ToastNotification toaster(L"MyApp.AppID");
-    
-    // Show progress toast
-    auto toast_id = toaster.show_progress(L"Downloading", 
-                                          L"Downloading file...", 
-                                          0.0);
-    
-    // Update progress
-    for (int i = 0; i <= 100; i += 10) {
-        toaster.update_progress(toast_id, i / 100.0, 
-                                L"Downloading: " + std::to_wstring(i) + L"%");
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+    auto toast = windows_platform::ToastNotifier::create("Example.MyApp");
+    if (!toast) {
+        return 1;
     }
-    
-    return 0;
+
+    windows_platform::ToastContent content;
+    content.title = "Build complete";
+    content.body = "The build finished successfully.";
+
+    const auto result = toast->show(content);
+    return result.isSuccess() ? 0 : 1;
 }
 ```
 
-### Toast with Image
+### Display a notification with buttons
+
+Register callbacks before showing the notification. Keep the application alive
+while it needs to process activation events.
+
+```cpp
+#include <toast_notifications/toast_notification.h>
+#include <cstdio>
+
+bool showWithButtons(windows_platform::ToastNotifier& toast) {
+    toast.onActivated([](const char* arguments, const char*) {
+        std::printf("Activated: %s\n", arguments ? arguments : "");
+    });
+
+    windows_platform::ToastContent content;
+    content.title = "New message";
+    content.body = "A message is ready.";
+
+    const windows_platform::ToastButton buttons[] = {
+        { "Open", "action=open" },
+        { "Dismiss", "action=dismiss" }
+    };
+
+    return toast.showWithButtons(content, buttons, 2).isSuccess();
+}
+```
+
+Keep the `ToastNotifier` instance alive while the application needs to process
+activation events.
+
+### Display a notification with an image
 
 ```cpp
 #include <toast_notifications/toast_notification.h>
 
-toast::ToastBuilder builder;
-builder.set_title(L"Photo Uploaded")
-       .set_message(L"Your photo has been uploaded successfully")
-       .set_image(L"C:\\Images\\photo.jpg")
-       .set_app_logo(L"C:\\Icons\\app_logo.png");
+int main() {
+    auto toast = windows_platform::ToastNotifier::create("Example.MyApp");
+    if (!toast) {
+        return 1;
+    }
 
-toaster.show(builder);
+    windows_platform::ToastContent content;
+    content.title = "Photo uploaded";
+    content.body = "The upload is complete.";
+    content.imagePath = "file:///C:/Images/photo.jpg";
+    content.imagePlacement = windows_platform::ToastImagePlacement::Inline;
+
+    const auto result = toast->show(content);
+    return result.isSuccess() ? 0 : 1;
+}
 ```
 
-## API Reference
+`imagePath` is passed to Windows as an image URI. The toast schema accepts
+`http://` and `https://` URIs, `file:///` URIs for desktop apps,
+`ms-appx:///` package resources, and `ms-appdata:///local/` app-local data.
+See Microsoft's [toast image schema](https://learn.microsoft.com/en-us/uwp/schemas/tiles/toastschema/element-image).
 
-### ToastNotification Class
+The library does not check image file extensions, decode images, or convert
+formats. Microsoft's toast schema documents image URI sources but does not
+provide an exhaustive list of image file formats; use a format supported by the
+target Windows image decoder and verify it on the target OS. The library does
+not support video in toast content. The Windows toast visual binding describes
+text, images, groups, and progress elements, not video
+([schema reference](https://learn.microsoft.com/en-us/uwp/schemas/tiles/toastschema/element-binding)).
 
-#### Constructor
+## Application identity
+
+Pass a stable AppUserModelID to `ToastNotifier::create`. For an unpackaged
+desktop application, create a Start Menu shortcut associated with the same ID.
+`ShortcutManager` provides a helper for creating that shortcut:
+
 ```cpp
-ToastNotification(const std::wstring& app_id);
+#include <toast_notifications/shortcut_manager.h>
+#include <toast_notifications/toast_notification.h>
+
+int main() {
+    constexpr char appId[] = "Example.MyApp";
+
+    const auto shortcut =
+        windows_platform::ShortcutManager::createShortcut("Example My App", appId);
+    if (!shortcut.isSuccess()) {
+        return 1;
+    }
+
+    auto toast = windows_platform::ToastNotifier::create(appId);
+    return toast ? 0 : 1;
+}
 ```
 
-#### Simple Notifications
-```cpp
-void show_simple(const std::wstring& title, 
-                 const std::wstring& message);
-```
+Create or update the shortcut during installation or application startup, not
+for every notification. Packaged applications should follow their package
+identity and deployment requirements.
 
-#### Advanced Notifications
-```cpp
-toast_id_t show(const ToastBuilder& builder, 
-                std::function<void(const std::wstring&)> callback = nullptr);
-```
+## API overview
 
-#### Progress Toasts
-```cpp
-toast_id_t show_progress(const std::wstring& title,
-                         const std::wstring& message,
-                         double progress);
+`ToastNotifier` provides these operations:
 
-void update_progress(toast_id_t id, double progress, 
-                     const std::wstring& status);
-```
+- `show(content)`
+- `showWithButtons(content, buttons, buttonCount)`
+- `showWithInput(content, input, buttons, buttonCount)`
+- `showWithProgress(content, progress, tag)`
+- `updateProgress(tag, progress)`
+- `clearAll()` and `clearByTag(tag)`
+- `onActivated(callback)` and `onDismissed(callback)`
 
-#### Management
-```cpp
-void dismiss(toast_id_t id);
-void clear_history();
-```
+Operations return `ErrorInfo`; check `isSuccess()` for the result. Creating a
+notifier returns a `std::unique_ptr` or `nullptr` if initialization fails.
 
-### ToastBuilder Class
+## CMake integration
 
-#### Content
-```cpp
-ToastBuilder& set_title(const std::wstring& title);
-ToastBuilder& set_message(const std::wstring& message);
-ToastBuilder& set_image(const std::wstring& image_path);
-ToastBuilder& set_app_logo(const std::wstring& logo_path);
-```
-
-#### Interactions
-```cpp
-ToastBuilder& add_button(const std::wstring& content, 
-                         const std::wstring& action_id);
-ToastBuilder& add_input(const std::wstring& id, 
-                        const std::wstring& placeholder);
-```
-
-#### Behavior
-```cpp
-ToastBuilder& set_duration(ToastDuration duration);
-ToastBuilder& set_scenario(ToastScenario scenario);
-ToastBuilder& set_audio(ToastAudio audio);
-```
-
-Toast durations:
-- `ToastDuration::Short` - 7 seconds
-- `ToastDuration::Long` - 25 seconds
-
-Toast scenarios:
-- `ToastScenario::Default`
-- `ToastScenario::Reminder` - Stays on screen until dismissed
-- `ToastScenario::Alarm` - Audio loops, stays until dismissed
-- `ToastScenario::IncomingCall` - Special incoming call UI
-
-Audio options:
-- `ToastAudio::Default`
-- `ToastAudio::Silent`
-- `ToastAudio::Mail`
-- `ToastAudio::Reminder`
-- `ToastAudio::SMS`
-
-## CMake Integration
+When adding the source tree to another CMake project:
 
 ```cmake
-# In your CMakeLists.txt
-add_subdirectory(third-party-cpp/windows-toast-notifications-0.9.0)
-
-add_executable(your_app main.cpp)
+add_subdirectory(path/to/windows-toast-notifications)
 target_link_libraries(your_app PRIVATE windows-toast-notifications)
 ```
 
-## Configuration Options
+For an installed package:
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `BUILD_EXAMPLES` | `OFF` | Build example programs |
-| `BUILD_TESTS` | `ON` | Build test programs |
-
-## Examples
-
-The library includes several example programs:
-
-- `basic_toast.cpp` - Simple toast notifications
-- `advanced_toast.cpp` - Rich notifications with buttons
-- `persistent_test.cpp` - Long-lived notifications
-- `visual_test.cpp` - Image and logo testing
-- `test_with_shortcut.cpp` - App registration demo
-
-The build script compiles the examples and runs the automated unit test.
-
-## Application ID (AppID)
-
-Windows requires an Application User Model ID (AppID) for toast notifications. 
-
-### For Packaged Apps (Microsoft Store)
-The AppID is defined in your app manifest.
-
-### For Unpackaged Apps (Desktop)
-You need to:
-
-1. Register a shortcut in the Start Menu
-2. Use that shortcut's AppID
-
-The library includes helper functions:
-
-```cpp
-#include <toast_notifications/toast_notification.h>
-
-// Create and register shortcut
-toast::create_shortcut(
-    L"MyApp",                           // App name
-    L"C:\\MyApp\\myapp.exe",           // Executable path
-    L"MyApp.AppID"                      // AppID
-);
-
-// Now you can use toasts
-toast::ToastNotification toaster(L"MyApp.AppID");
+```cmake
+find_package(windows-toast-notifications CONFIG REQUIRED)
+target_link_libraries(your_app PRIVATE
+    windows-toast-notifications::windows-toast-notifications
+)
 ```
 
-## Advanced Features
-
-### Custom XML Templates
-
-```cpp
-std::wstring custom_xml = LR"(
-<toast>
-    <visual>
-        <binding template="ToastGeneric">
-            <text>Custom Toast</text>
-            <text>Using raw XML</text>
-        </binding>
-    </visual>
-    <actions>
-        <action content="Open" arguments="open"/>
-    </actions>
-</toast>
-)";
-
-toaster.show_from_xml(custom_xml);
-```
-
-### Notification Groups
-
-```cpp
-toast::ToastBuilder builder;
-builder.set_group(L"messages")
-       .set_tag(L"msg_001");  // Unique ID within group
-```
-
-### Attribution Text
-
-```cpp
-builder.set_attribution(L"via Email");
-```
-
-## Project Structure
-
-```
-windows-toast-notifications-0.9.0/
-├── include/
-│   └── toast_notifications/
-│       ├── toast_notification.h
-│       └── types.h
-├── src/
-│   ├── toast_notification.cpp
-│   ├── toast_notification_impl.cpp
-│   ├── toast_notification_impl.h
-│   ├── shortcut_manager.cpp
-│   ├── appid_manager.cpp
-│   └── appid_manager.h
-├── examples/
-│   ├── basic_toast.cpp
-│   ├── advanced_toast.cpp
-│   ├── persistent_test.cpp
-│   ├── visual_test.cpp
-│   └── test_with_shortcut.cpp
-├── tests/
-├── build.ps1
-├── CMakeLists.txt
-├── CHANGELOG.md
-├── LICENSE
-└── README.md
-```
-
-## Best Practices
-
-### Image Paths
-- Use absolute file paths
-- Recommended size: 364x180 pixels for hero images
-- Supported formats: JPG, PNG
-- Keep under 200KB for performance
-
-### Text Length
-- Title: Max 2 lines (~40 characters)
-- Message: Max 4 lines (~80 characters)
-- Button text: Keep short (~15 characters)
-
-### Action Handling
-Always handle toast actions promptly:
-```cpp
-toaster.show(builder, [](const std::wstring& action) {
-    // Handle action immediately
-    // Don't do heavy work here
-});
-```
-
-## Troubleshooting
-
-### Toasts Not Appearing
-- Check that notifications are enabled in Windows Settings
-- Verify AppID is correctly registered
-- For desktop apps, ensure shortcut exists in Start Menu
-- Check Focus Assist settings
-
-### Images Not Loading
-- Use absolute file paths
-- Verify file exists and has read permissions
-- Check image format is supported
-- Ensure file size is reasonable
-
-### Actions Not Working
-- Verify callback is registered
-- Check action IDs are unique
-- Ensure app responds quickly to activation
-
-## Windows Notification Settings
-
-Users can control your app's notifications in:
-- Settings → System → Notifications
-- Focus Assist settings
-- Per-app notification settings
-
-Your app should respect these settings - Windows handles this automatically.
+The project options are `BUILD_EXAMPLES` (default `ON`) and `BUILD_TESTING`
+(default `ON`).
 
 ## License
 
-See [LICENSE](LICENSE) file for details.
-
 This project is distributed under the
-[PolyForm Noncommercial License 1.0.0](LICENSE). Commercial licensing
-inquiries can be sent to the
-[project owner](https://github.com/Strg-Alt-Entf-0x00).
+[PolyForm Noncommercial License 1.0.0](LICENSE).
