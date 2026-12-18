@@ -12,7 +12,7 @@ using namespace windows_platform;
 int main() {
     printf("\n");
     printf("========================================\n");
-    printf("windows-toast-notifications-0.9.0\n");
+    printf("windows-toast-notifications\n");
     printf("Diagnostic Test\n");
     printf("========================================\n");
     printf("\n");

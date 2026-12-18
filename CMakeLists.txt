@@ -11,7 +11,7 @@ endif()
 string(TOLOWER "${WINDOWS_TOAST_NOTIFICATIONS_ARCH}" WINDOWS_TOAST_NOTIFICATIONS_ARCH)
 
 # ==============================================================================
-# windows-toast-notifications-0.9.0
+# windows-toast-notifications
 # Windows Toast Notifications Library
 # ==============================================================================
 

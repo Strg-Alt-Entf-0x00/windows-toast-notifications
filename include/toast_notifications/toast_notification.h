@@ -1,5 +1,5 @@
 // ==============================================================================
-// windows-toast-notifications-0.9.0 - Main Public API
+// windows-toast-notifications - Public API
 // ==============================================================================
 // Description: Production-grade Windows Toast Notifications (Action Center)
 // License:     PolyForm Noncommercial License 1.0.0

@@ -1,5 +1,5 @@
 // ==============================================================================
-// windows-toast-notifications-0.9.0 - Type Definitions
+// windows-toast-notifications - Type Definitions
 // ==============================================================================
 // Description: Enums, structs, and type definitions for toast notifications
 // License:     PolyForm Noncommercial License 1.0.0

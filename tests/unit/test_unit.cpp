@@ -350,7 +350,7 @@ UNIT_TEST(multiple_instances_can_coexist) {
 int main() {
     printf("\n");
     printf("========================================\n");
-    printf("windows-toast-notifications-0.9.0\n");
+    printf("windows-toast-notifications\n");
     printf("Automated Unit Test Suite\n");
     printf("========================================\n");
     printf("\n");

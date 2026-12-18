@@ -1,5 +1,5 @@
 // ==============================================================================
-// windows-toast-notifications-0.9.0 - Error Handling
+// windows-toast-notifications - Error Handling
 // ==============================================================================
 // Description: Exception-free error reporting using ErrorInfo pattern
 // License:     PolyForm Noncommercial License 1.0.0

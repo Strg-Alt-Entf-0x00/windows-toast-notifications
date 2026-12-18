@@ -28,7 +28,7 @@ int main() {
     printf("[2/3] Preparing toast content...\n");
     windows_platform::ToastContent content;
     content.title = "Hello from Toast!";
-    content.body = "This is a basic toast notification example.\nBuilt with windows-toast-notifications-0.9.0";
+    content.body = "This is a basic toast notification example.";
     content.duration = windows_platform::ToastDuration::Short;
     
     printf("[OK] Toast content prepared\n\n");
