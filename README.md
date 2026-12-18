@@ -39,7 +39,9 @@ Run these commands from the repository root in PowerShell:
 
 The default configuration is `Release`. If `-Architecture` is omitted, the
 script selects the host architecture. The build script also creates an
-installable CMake package and a ZIP archive.
+installable CMake package and a ZIP archive, then builds and runs a separate
+consumer against the installed package when the target architecture is
+executable on the host.
 
 ## Usage
 

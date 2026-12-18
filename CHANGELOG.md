@@ -14,6 +14,10 @@ until included in a versioned release.
 - Add native ARM64 build, ZIP packaging, and CMake package installation support.
 - Add an interactive toast confirmation test and English output for manual toast tests.
 - Organize tests by purpose and use CMake's standard `BUILD_TESTING` option.
+- Verify the installed package with a standalone consumer and export the C++20
+  requirement to downstream targets.
+- Skip execution of cross-architecture tests while still building and
+  packaging those targets.
 - Link the Windows property system through the library target for shortcut creation.
 - Remove unused duplicate v2 types and the unbuilt legacy integration test suite.
 

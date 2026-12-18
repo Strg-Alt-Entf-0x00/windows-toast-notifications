@@ -58,6 +58,7 @@ add_library(windows-toast-notifications STATIC
     src/appid_manager.cpp
     src/shortcut_manager.cpp
 )
+target_compile_features(windows-toast-notifications PUBLIC cxx_std_20)
 
 # Include directories
 target_include_directories(windows-toast-notifications
@@ -84,9 +85,9 @@ target_link_libraries(windows-toast-notifications
 # Set target properties
 set_target_properties(windows-toast-notifications PROPERTIES
     OUTPUT_NAME "windows-toast-notifications"
-    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Release"
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Release"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Release"
+    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>"
 )
 
 # ==============================================================================

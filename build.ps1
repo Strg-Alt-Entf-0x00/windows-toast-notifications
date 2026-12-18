@@ -11,14 +11,22 @@ param(
 $ErrorActionPreference = 'Stop'
 $projectRoot = $PSScriptRoot
 
+$hostProcessor = if ($env:PROCESSOR_ARCHITEW6432) {
+    $env:PROCESSOR_ARCHITEW6432
+} else {
+    $env:PROCESSOR_ARCHITECTURE
+}
+if (-not $hostProcessor) {
+    $hostProcessor = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+}
+$hostArchitecture = switch ($hostProcessor.ToUpperInvariant()) {
+    { $_ -in @('ARM64', 'AARCH64') } { 'arm64' }
+    { $_ -in @('AMD64', 'X64', 'X86_64') } { 'x64' }
+    { $_ -in @('X86', 'I386', 'I686') } { 'x86' }
+    default { throw "Unsupported host architecture: $hostProcessor" }
+}
 if (-not $Architecture) {
-    $hostArchitecture = ($env:PROCESSOR_ARCHITECTURE | ForEach-Object { $_.ToString().ToUpperInvariant() })
-    $Architecture = switch ($hostArchitecture) {
-        'ARM64' { 'arm64' }
-        'AMD64' { 'x64' }
-        'X86' { 'x86' }
-        default { throw "Unsupported host architecture: $hostArchitecture" }
-    }
+    $Architecture = $hostArchitecture
 }
 
 $buildFolder = "${Configuration}-${Architecture}"
@@ -66,9 +74,13 @@ function Repair-StaleCMakeCache {
 
     $buildPath = $null
     $sourcePath = $PSScriptRoot
+    $requestedGenerator = $null
+    $requestedPlatform = $null
     for ($index = 0; $index -lt ($Arguments.Count - 1); $index++) {
         if ($Arguments[$index] -ieq '-B') { $buildPath = $Arguments[$index + 1] }
         elseif ($Arguments[$index] -ieq '-S') { $sourcePath = $Arguments[$index + 1] }
+        elseif ($Arguments[$index] -ieq '-G') { $requestedGenerator = $Arguments[$index + 1] }
+        elseif ($Arguments[$index] -ieq '-A') { $requestedPlatform = $Arguments[$index + 1] }
     }
     if (-not $buildPath) { return }
     $buildPath = [System.IO.Path]::GetFullPath($buildPath).TrimEnd([char[]]@('\', '/'))
@@ -82,10 +94,27 @@ function Repair-StaleCMakeCache {
     $cache = Get-Content -LiteralPath $cachePath -ErrorAction Stop
     $sourceEntry = $cache | Where-Object { $_ -match '^CMAKE_HOME_DIRECTORY:INTERNAL=' } | Select-Object -First 1
     $buildEntry = $cache | Where-Object { $_ -match '^CMAKE_CACHEFILE_DIR:INTERNAL=' } | Select-Object -First 1
+    $generatorEntry = $cache | Where-Object { $_ -match '^CMAKE_GENERATOR:INTERNAL=' } | Select-Object -First 1
+    $platformEntry = $cache | Where-Object { $_ -match '^CMAKE_GENERATOR_PLATFORM:INTERNAL=' } | Select-Object -First 1
     $cachedSource = if ($sourceEntry) { $sourceEntry -replace '^CMAKE_HOME_DIRECTORY:INTERNAL=', '' } else { '' }
     $cachedBuild = if ($buildEntry) { $buildEntry -replace '^CMAKE_CACHEFILE_DIR:INTERNAL=', '' } else { '' }
-    if (($cachedSource -and [System.IO.Path]::GetFullPath($cachedSource).TrimEnd([char[]]@('\', '/')) -ne $sourcePath) -or
-        ($cachedBuild -and [System.IO.Path]::GetFullPath($cachedBuild).TrimEnd([char[]]@('\', '/')) -cne $buildPath)) {
+    $cachedGenerator = if ($generatorEntry) { $generatorEntry -replace '^CMAKE_GENERATOR:INTERNAL=', '' } else { '' }
+    $cachedPlatform = if ($platformEntry) { $platformEntry -replace '^CMAKE_GENERATOR_PLATFORM:INTERNAL=', '' } else { '' }
+    $cachedSourcePath = if ($cachedSource) {
+        [System.IO.Path]::GetFullPath($cachedSource).TrimEnd([char[]]@('\', '/'))
+    } else { '' }
+    $cachedBuildPath = if ($cachedBuild) {
+        [System.IO.Path]::GetFullPath($cachedBuild).TrimEnd([char[]]@('\', '/'))
+    } else { '' }
+    $sourceMismatch = $cachedSourcePath -and -not [string]::Equals(
+        $cachedSourcePath, $sourcePath, [StringComparison]::OrdinalIgnoreCase)
+    $buildMismatch = $cachedBuildPath -and -not [string]::Equals(
+        $cachedBuildPath, $buildPath, [StringComparison]::OrdinalIgnoreCase)
+    $generatorMismatch = $requestedGenerator -and -not [string]::Equals(
+        $cachedGenerator, $requestedGenerator, [StringComparison]::OrdinalIgnoreCase)
+    $platformMismatch = $requestedPlatform -and -not [string]::Equals(
+        $cachedPlatform, $requestedPlatform, [StringComparison]::OrdinalIgnoreCase)
+    if ($sourceMismatch -or $buildMismatch -or $generatorMismatch -or $platformMismatch) {
         Write-BuildLog -Message "Stale CMake cache detected; recreating generated build directory '$buildPath'." -Level 'WARN ' -Stage $Stage
         Remove-Item -LiteralPath $buildPath -Recurse -Force -ErrorAction Stop
     }
@@ -162,16 +191,52 @@ try {
         '--config', $Configuration,
         '--parallel'
     )
-    Invoke-LoggedCommand -FilePath 'ctest' -Arguments @(
-        '--test-dir', $buildDirectory,
-        '-C', $Configuration,
-        '--output-on-failure'
-    )
+    $canRunTests = $Architecture -eq $hostArchitecture -or
+        ($hostArchitecture -eq 'arm64' -and $Architecture -in @('x86', 'x64')) -or
+        ($hostArchitecture -eq 'x64' -and $Architecture -eq 'x86')
+    if ($BuildTesting -and $canRunTests) {
+        Invoke-LoggedCommand -FilePath 'ctest' -Arguments @(
+            '--test-dir', $buildDirectory,
+            '-C', $Configuration,
+            '--output-on-failure'
+        )
+    } elseif ($BuildTesting) {
+        Write-BuildLog -Message "CTest skipped: $Architecture binaries cannot run on the $hostArchitecture host." -Level 'WARN ' -Stage 'test'
+    }
     Invoke-LoggedCommand -FilePath 'cmake' -Arguments @(
         '--install', $buildDirectory,
         '--config', $Configuration,
         '--prefix', $installDirectory
     )
+    $consumerDirectory = Join-Path $buildDirectory 'package-consumer'
+    $consumerConfigureArguments = @()
+    if ($Generator) {
+        $consumerConfigureArguments += @('-G', $Generator)
+    }
+    if (-not $Generator -or $Generator -like 'Visual Studio*') {
+        $consumerArchitecture = if ($Architecture -eq 'x86') { 'Win32' } else { $Architecture }
+        $consumerConfigureArguments += @('-A', $consumerArchitecture)
+    }
+    $consumerConfigureArguments += @(
+        '-S', (Join-Path $projectRoot 'tests\package-consumer'),
+        '-B', $consumerDirectory,
+        "-DCMAKE_PREFIX_PATH=$installDirectory"
+    )
+    Invoke-LoggedCommand -FilePath 'cmake' -Arguments $consumerConfigureArguments -Stage 'package-test'
+    Invoke-LoggedCommand -FilePath 'cmake' -Arguments @(
+        '--build', $consumerDirectory,
+        '--config', $Configuration,
+        '--parallel'
+    ) -Stage 'package-test'
+    if ($canRunTests) {
+        Invoke-LoggedCommand -FilePath 'ctest' -Arguments @(
+            '--test-dir', $consumerDirectory,
+            '-C', $Configuration,
+            '--output-on-failure'
+        ) -Stage 'package-test'
+    } else {
+        Write-BuildLog -Message "Installed-package execution skipped: $Architecture binaries cannot run on the $hostArchitecture host." -Level 'WARN ' -Stage 'package-test'
+    }
     Invoke-LoggedCommand -FilePath 'cpack' -Arguments @(
         '-G', 'ZIP',
         '-C', $Configuration,
@@ -179,7 +244,7 @@ try {
         '-B', $installDirectory
     )
 
-    Write-BuildLog -Message 'Build, tests, and installation completed successfully.' -Level 'SUCCESS' -Stage 'build'
+    Write-BuildLog -Message 'Build, applicable tests, installation, installed-package validation, and packaging completed successfully.' -Level 'SUCCESS' -Stage 'build'
     exit 0
 }
 catch {
