@@ -14,6 +14,7 @@ until included in a versioned release.
 - Add native ARM64 build, ZIP packaging, and CMake package installation support.
 - Add an interactive toast confirmation test and English output for manual toast tests.
 - Organize tests by purpose and use CMake's standard `BUILD_TESTING` option.
+- Link the Windows property system through the library target for shortcut creation.
 
 ## [0.9.0]
 

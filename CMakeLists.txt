@@ -78,6 +78,7 @@ target_link_libraries(windows-toast-notifications
         user32
         ole32
         shell32
+        propsys
 )
 
 # Set target properties
