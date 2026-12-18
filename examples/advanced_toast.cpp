@@ -4,10 +4,11 @@
 
 #include <toast_notifications/toast_notification.h>
 #include <cstdio>
+#include <cstring>
 #include <thread>
 #include <chrono>
 
-int main() {
+int main(int argc, char* argv[]) {
     printf("========================================\n");
     printf("Advanced Toast Notification Example\n");
     printf("========================================\n\n");
@@ -45,14 +46,16 @@ int main() {
     printf("[3/4] Preparing toast with buttons...\n");
     windows_platform::ToastContent content;
     content.title = "Now Playing";
-    content.body = "Hotel California\nEagles";
+    content.body = "A track is playing.";
     content.duration = windows_platform::ToastDuration::Short;
-    // content.imagePath = "file:///C:/Music/cover.jpg";  // TODO: Add your image
+    if (argc > 1) {
+        content.imagePath = argv[1];
+    }
     
     windows_platform::ToastButton buttons[] = {
-        { "▶️ Play", "action=play" },
-        { "⏭️ Next", "action=next" },
-        { "❤️ Like", "action=like" }
+        { "Play", "action=play" },
+        { "Next", "action=next" },
+        { "Like", "action=like" }
     };
     
     printf("[OK] Toast prepared\n\n");

@@ -73,7 +73,7 @@ enum class ToastImagePlacement : uint8_t {
 struct ToastContent {
     const char* title = nullptr;         ///< Title text (required)
     const char* body = nullptr;          ///< Body text (optional)
-    const char* imagePath = nullptr;     ///< Image path: file:/// or http:// (optional)
+    const char* imagePath = nullptr;     ///< Image URI accepted by Windows (optional)
     
     ToastDuration duration = ToastDuration::Short;
     ToastScenario scenario = ToastScenario::Default;

@@ -97,8 +97,14 @@ activation events.
 
 ```cpp
 #include <toast_notifications/toast_notification.h>
+#include <cstdio>
 
-int main() {
+int main(int argc, char* argv[]) {
+    if (argc != 2) {
+        std::fprintf(stderr, "Pass an image URI as the only argument.\n");
+        return 1;
+    }
+
     auto toast = windows_platform::ToastNotifier::create("Example.MyApp");
     if (!toast) {
         return 1;
@@ -107,7 +113,7 @@ int main() {
     windows_platform::ToastContent content;
     content.title = "Photo uploaded";
     content.body = "The upload is complete.";
-    content.imagePath = "file:///C:/Images/photo.jpg";
+    content.imagePath = argv[1];
     content.imagePlacement = windows_platform::ToastImagePlacement::Inline;
 
     const auto result = toast->show(content);

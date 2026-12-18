@@ -86,7 +86,7 @@ namespace Errors {
     constexpr ErrorInfo NotInitialized{ ErrorCode::NotInitialized, "ToastNotification not initialized" };
     constexpr ErrorInfo InitializationFailed{ ErrorCode::InitializationFailed, "Failed to initialize ToastNotificationManager" };
     constexpr ErrorInfo InvalidParameter{ ErrorCode::InvalidParameter, "Invalid parameter provided" };
-    constexpr ErrorInfo InvalidImageFormat{ ErrorCode::InvalidImageFormat, "Image format not supported (use PNG/JPEG/BMP)" };
+    constexpr ErrorInfo InvalidImageFormat{ ErrorCode::InvalidImageFormat, "Image format is not supported by the Windows toast renderer" };
     constexpr ErrorInfo UnsupportedOS{ ErrorCode::UnsupportedOS, "Requires Windows 10 Build 10240 or later" };
     constexpr ErrorInfo ToastFailed{ ErrorCode::ToastFailed, "Failed to show toast notification" };
     constexpr ErrorInfo AppIdRegistrationFailed{ ErrorCode::AppIdRegistrationFailed, "Failed to register AppUserModelID" };
